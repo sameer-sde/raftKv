@@ -100,7 +100,7 @@ after a partition.
 
 | | Before | After |
 |---|---|---|
-| Re-election time (avg) | occasionally 3,000+ ms | **5.9 ms** |
+| Re-election time (avg) | occasionally 3,000+ ms | **195 ms** |
 | Re-election success rate (8 trials) | 7/8 | **8/8** |
 
 ### 2. Stale-read race on the client
@@ -132,9 +132,16 @@ All measured on a 3-node localhost cluster.
 
 | Metric | Value |
 |---|---|
-| Avg | **5.9 ms** |
-| Max | 8.5 ms |
-| Success rate | 5/5 trials |
+| Avg | **195 ms** |
+| Min | 132 ms |
+| Max | 425 ms |
+| Success rate | 20/20 trials |
+
+Measured on a Linux VM, from the moment the leader starts going down until a
+follower reports itself leader. This matches the 150-300 ms randomized election
+timeout. An earlier version of this README said 5.9 ms: that benchmark started
+its clock only after the old leader had finished shutting down, so it missed
+most of the wait.
 
 ### Read throughput (served locally, no consensus round-trip)
 
@@ -209,7 +216,7 @@ python main.py client get hello --cluster n1=localhost:8001,n2=localhost:8002,n3
 ```
 
 Kill whichever terminal shows `role=leader` — the cluster elects a new
-leader within milliseconds, and the `client` commands keep working.
+leader in well under a second, and the `client` commands keep working.
 
 ### Live dashboard
 

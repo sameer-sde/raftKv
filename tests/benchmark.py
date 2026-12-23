@@ -57,9 +57,10 @@ def benchmark_election_time(num_trials: int = 5) -> dict:
         cluster.start_all()
         try:
             leader = cluster.find_leader()
-            cluster.kill(leader)
-
+            # Start the clock BEFORE the kill: stopping the leader's HTTP server takes
+            # 100-250 ms, and followers are already counting down to an election then.
             start = time.perf_counter()
+            cluster.kill(leader)
             remaining = [n for n in cluster.servers if n != leader]
             new_leader = None
             while time.perf_counter() - start < 3.0:
